@@ -131,6 +131,11 @@ class TestExtractImageMeta:
         assert meta["width"] == 320
         assert meta["height"] == 240
 
+    @pytest.mark.parametrize("make", [_make_png, _make_jpeg, _make_bmp])
+    def test_field_order_is_the_same_for_every_format(self, make):
+        meta = extract_image_meta(make(320, 240))
+        assert list(meta) == ["type", "size_bytes", "format", "width", "height", "hash_sha256_prefix"]
+
     def test_size_bytes(self):
         data = _make_png()
         meta = extract_image_meta(data)

@@ -56,24 +56,17 @@ def extract_image_meta(data: bytes) -> Dict[str, Any]:
     meta["format"] = fmt
 
     if fmt == "PNG" and len(data) >= 24:
-        w = struct.unpack(">I", data[16:20])[0]
-        h = struct.unpack(">I", data[20:24])[0]
-        meta["width"], meta["height"] = w, h
+        meta["width"], meta["height"] = struct.unpack(">II", data[16:24])
 
     elif fmt == "JPEG" and len(data) > 2:
-        i = 2
-        while i < len(data) - 9:
+        for i in range(2, len(data) - 9):
             if data[i] == 0xFF and data[i + 1] in (0xC0, 0xC2):
-                h = struct.unpack(">H", data[i + 5 : i + 7])[0]
-                w = struct.unpack(">H", data[i + 7 : i + 9])[0]
-                meta["width"], meta["height"] = w, h
+                height, width = struct.unpack(">HH", data[i + 5 : i + 9])
+                meta["width"], meta["height"] = width, height
                 break
-            i += 1
 
     elif fmt == "BMP" and len(data) >= 26:
-        w = struct.unpack("<I", data[18:22])[0]
-        h = struct.unpack("<I", data[22:26])[0]
-        meta["width"], meta["height"] = w, h
+        meta["width"], meta["height"] = struct.unpack("<II", data[18:26])
 
     meta["hash_sha256_prefix"] = hashlib.sha256(data).hexdigest()[:16]
     return meta
