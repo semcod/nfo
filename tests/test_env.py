@@ -84,6 +84,7 @@ class TestEnvTagger:
         monkeypatch.delenv("DJANGO_ENV", raising=False)
         monkeypatch.delenv("KUBERNETES_SERVICE_HOST", raising=False)
         monkeypatch.delenv("DOCKER_CONTAINER", raising=False)
+        monkeypatch.setattr("nfo.env.os.path.exists", lambda path: False)
         mem = MemorySink()
         tagger = EnvTagger(mem, auto_detect=True)
         assert tagger.environment == "ci"

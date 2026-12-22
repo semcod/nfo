@@ -223,7 +223,7 @@ class TestDecisionLogAsync:
         async def async_check():
             return {"decision": "ok", "reason": "async_done"}
 
-        result = asyncio.get_event_loop().run_until_complete(async_check())
+        result = asyncio.run(async_check())
         assert result == {"decision": "ok", "reason": "async_done"}
         assert len(sink.entries) == 1
         assert sink.entries[0].extra["decision"] == "ok"
@@ -236,7 +236,7 @@ class TestDecisionLogAsync:
             raise RuntimeError("async boom")
 
         with pytest.raises(RuntimeError, match="async boom"):
-            asyncio.get_event_loop().run_until_complete(async_fail())
+            asyncio.run(async_fail())
 
         assert len(sink.entries) == 1
         assert sink.entries[0].level == "ERROR"
@@ -249,6 +249,6 @@ class TestDecisionLogAsync:
         async def check():
             return {"decision": "downgraded", "reason": "hourly_limit"}
 
-        asyncio.get_event_loop().run_until_complete(check())
+        asyncio.run(check())
         assert sink.entries[0].function_name == "async_budget"
         assert sink.entries[0].extra["decision_name"] == "async_budget"
